@@ -1,0 +1,345 @@
+{% extends 'dashboard_layout.html' %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Transaction History</h2>
+        <div class="chart-controls">
+            <button class="btn secondary" onclick="updateTransactionChart('7d')">7 Days</button>
+            <button class="btn secondary" onclick="updateTransactionChart('30d')">30 Days</button>
+            <button class="btn secondary" onclick="updateTransactionChart('90d')">90 Days</button>
+            <button class="btn secondary" onclick="updateTransactionChart('1y')">1 Year</button>
+        </div>
+    </div>
+    
+    <!-- Transaction Chart -->
+    <div class="chart-container" style="height: 400px;">
+        <canvas id="transactionChart"></canvas>
+    </div>
+</div>
+
+<div class="dashboard-grid">
+    <!-- Transaction Statistics -->
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">Transaction Statistics</h3>
+        </div>
+        
+        <div class="stats-grid">
+            <div class="stat-item">
+                <div class="stat-value">{{ transactions|length }}</div>
+                <div class="stat-label">Total Transactions</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value">{{ "%.2f"|format(total_sent) }}</div>
+                <div class="stat-label">{{ COIN_NAME }} Sent</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value">{{ "%.2f"|format(total_received) }}</div>
+                <div class="stat-label">{{ COIN_NAME }} Received</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value">{{ "%.2f"|format(total_received - total_sent) }}</div>
+                <div class="stat-label">Net Change</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Transaction Filters -->
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">Filter Transactions</h3>
+        </div>
+        
+        <div class="filter-controls">
+            <div class="form-group">
+                <label>Transaction Type</label>
+                <select id="typeFilter" onchange="filterTransactions()">
+                    <option value="all">All Transactions</option>
+                    <option value="sent">Sent Only</option>
+                    <option value="received">Received Only</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label>Date Range</label>
+                <select id="dateFilter" onchange="filterTransactions()">
+                    <option value="all">All Time</option>
+                    <option value="today">Today</option>
+                    <option value="week">This Week</option>
+                    <option value="month">This Month</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label>Amount Range</label>
+                <input type="number" id="minAmount" placeholder="Min amount" onchange="filterTransactions()">
+                <input type="number" id="maxAmount" placeholder="Max amount" onchange="filterTransactions()">
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Transaction List -->
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">All Transactions</h3>
+        <div class="transaction-actions">
+            <button class="btn secondary" onclick="exportTransactions()">Export CSV</button>
+            <button class="btn secondary" onclick="refreshTransactions()">Refresh</button>
+        </div>
+    </div>
+    
+    <div class="transaction-list" id="transactionList">
+        {% if transactions %}
+            {% for t in transactions %}
+            <div class="transaction-item" data-type="{% if t[1] == session.username %}sent{% else %}received{% endif %}" data-amount="{{ t[4] }}" data-date="{{ t[5].strftime('%Y-%m-%d') if t[5] else '' }}">
+                <div class="transaction-info">
+                    <div class="transaction-icon {% if t[1] == session.username %}send{% else %}receive{% endif %}">
+                        {% if t[1] == session.username %}→{% else %}←{% endif %}
+                    </div>
+                    <div class="transaction-details">
+                        <h4>
+                            {% if t[1] == session.username %}
+                                Sent to {{ t[2] }}
+                            {% else %}
+                                Received from {{ t[1] or 'Unknown' }}
+                            {% endif %}
+                        </h4>
+                        <p>{{ t[5].strftime('%b %d, %Y at %I:%M %p') if t[5] else 'Unknown time' }}</p>
+                        <p class="transaction-id">ID: {{ t[0] }}</p>
+                    </div>
+                </div>
+                <div class="transaction-amount {% if t[1] == session.username %}negative{% else %}positive{% endif %}">
+                    {% if t[1] == session.username %}-{% else %}+{% endif %}{{ t[4] }} {{ t[3] }}
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="transaction-item">
+                <div class="transaction-info">
+                    <div class="transaction-details">
+                        <h4>No transactions found</h4>
+                        <p>Start by sending or receiving {{ COIN_NAME }}</p>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+.stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.stat-item {
+    text-align: center;
+    padding: 20px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+}
+
+.stat-value {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 8px;
+}
+
+.stat-label {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.filter-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+.transaction-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.transaction-id {
+    font-size: 11px;
+    color: var(--muted);
+    font-family: monospace;
+    margin-top: 4px;
+}
+
+.chart-controls {
+    display: flex;
+    gap: 8px;
+}
+
+.chart-controls .btn {
+    padding: 8px 12px;
+    font-size: 12px;
+}
+</style>
+
+<script>
+    // Initialize Transaction Chart
+    const transactionCtx = document.getElementById('transactionChart').getContext('2d');
+    
+    // Generate transaction data for the last 30 days
+    const generateTransactionData = () => {
+        const data = [];
+        const labels = [];
+        const now = new Date();
+        
+        for (let i = 29; i >= 0; i--) {
+            const date = new Date(now.getTime() - i * 24 * 60 * 60 * 1000);
+            labels.push(date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }));
+            
+            // Simulate transaction volume
+            const volume = Math.floor(Math.random() * 10) + 1;
+            data.push(volume);
+        }
+        
+        return { labels, data };
+    };
+
+    const transactionData = generateTransactionData();
+    
+    window.transactionChart = new Chart(transactionCtx, {
+        type: 'bar',
+        data: {
+            labels: transactionData.labels,
+            datasets: [{
+                label: 'Transactions',
+                data: transactionData.data,
+                backgroundColor: 'rgba(14, 165, 255, 0.6)',
+                borderColor: '#0ea5ff',
+                borderWidth: 1,
+                borderRadius: 4,
+                borderSkipped: false,
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                x: {
+                    grid: {
+                        display: false
+                    },
+                    ticks: {
+                        color: var(--muted)
+                    }
+                },
+                y: {
+                    beginAtZero: true,
+                    grid: {
+                        color: 'rgba(255, 255, 255, 0.1)'
+                    },
+                    ticks: {
+                        color: var(--muted)
+                    }
+                }
+            },
+            interaction: {
+                intersect: false,
+                mode: 'index'
+            }
+        }
+    });
+
+    // Filter transactions
+    function filterTransactions() {
+        const typeFilter = document.getElementById('typeFilter').value;
+        const dateFilter = document.getElementById('dateFilter').value;
+        const minAmount = parseFloat(document.getElementById('minAmount').value) || 0;
+        const maxAmount = parseFloat(document.getElementById('maxAmount').value) || Infinity;
+        
+        const transactionItems = document.querySelectorAll('.transaction-item');
+        
+        transactionItems.forEach(item => {
+            const transactionType = item.dataset.type;
+            const transactionAmount = parseFloat(item.dataset.amount);
+            const transactionDate = item.dataset.date;
+            
+            let show = true;
+            
+            // Type filter
+            if (typeFilter !== 'all' && transactionType !== typeFilter) {
+                show = false;
+            }
+            
+            // Amount filter
+            if (transactionAmount < minAmount || transactionAmount > maxAmount) {
+                show = false;
+            }
+            
+            // Date filter
+            if (dateFilter !== 'all') {
+                const now = new Date();
+                const transactionDateObj = new Date(transactionDate);
+                
+                switch (dateFilter) {
+                    case 'today':
+                        if (transactionDateObj.toDateString() !== now.toDateString()) {
+                            show = false;
+                        }
+                        break;
+                    case 'week':
+                        const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+                        if (transactionDateObj < weekAgo) {
+                            show = false;
+                        }
+                        break;
+                    case 'month':
+                        const monthAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+                        if (transactionDateObj < monthAgo) {
+                            show = false;
+                        }
+                        break;
+                }
+            }
+            
+            item.style.display = show ? 'flex' : 'none';
+        });
+    }
+
+    // Update transaction chart period
+    function updateTransactionChart(period) {
+        console.log('Updating transaction chart period to:', period);
+        // Implement period update logic
+        // This would typically fetch new data from the server
+    }
+
+    // Export transactions
+    function exportTransactions() {
+        alert('Export functionality coming soon!');
+    }
+
+    // Refresh transactions
+    function refreshTransactions() {
+        location.reload();
+    }
+
+    // Real-time transaction updates
+    function updateTransactionChart() {
+        if (window.transactionChart) {
+            // Simulate new transaction data
+            const newData = Math.floor(Math.random() * 5) + 1;
+            window.transactionChart.data.datasets[0].data.shift();
+            window.transactionChart.data.datasets[0].data.push(newData);
+            window.transactionChart.update('none');
+        }
+    }
+
+    // Update chart every 10 seconds
+    setInterval(updateTransactionChart, 10000);
+</script>
+{% endblock %}

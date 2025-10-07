@@ -1,0 +1,162 @@
+{% extends 'dashboard_layout.html' %}
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Receive {{ COIN_NAME }}</h2>
+        <p class="card-subtitle">Share your details to receive {{ COIN_NAME }}</p>
+    </div>
+    
+    <div class="receive-content">
+        <div class="receive-info">
+            <div class="receive-icon">←</div>
+            <div class="receive-details">
+                <h3>Your Username</h3>
+                <p>Share this username with the sender to receive {{ COIN_NAME }}</p>
+            </div>
+        </div>
+        
+        <div class="username-display">
+            <div class="username-label">Username</div>
+            <div class="username-value">{{ session.username }}</div>
+            <button class="btn secondary" onclick="copyUsername()">Copy</button>
+        </div>
+        
+        <div class="receive-instructions">
+            <h4>How to receive {{ COIN_NAME }}:</h4>
+            <ol>
+                <li>Share your username with the sender</li>
+                <li>They will use the Transfer page to send {{ COIN_NAME }} to you</li>
+                <li>You'll receive the {{ COIN_NAME }} instantly</li>
+                <li>Check your balance on the Dashboard</li>
+            </ol>
+        </div>
+        
+        <div class="receive-actions">
+            <a class="btn primary" href="{{ url_for('wallet') }}">Back to Wallet</a>
+            <a class="btn secondary" href="{{ url_for('wallet_transfer') }}">Send {{ COIN_NAME }}</a>
+        </div>
+    </div>
+</div>
+
+<style>
+.receive-content {
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.receive-info {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 32px;
+    padding: 24px;
+    background: linear-gradient(135deg, rgba(34, 197, 94, 0.1), rgba(16, 185, 129, 0.1));
+    border-radius: 12px;
+    border: 1px solid rgba(34, 197, 94, 0.2);
+}
+
+.receive-icon {
+    width: 60px;
+    height: 60px;
+    background: linear-gradient(135deg, var(--success), #10b981);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    color: white;
+}
+
+.receive-details h3 {
+    color: white;
+    margin: 0 0 8px 0;
+    font-size: 20px;
+}
+
+.receive-details p {
+    color: var(--muted);
+    margin: 0;
+}
+
+.username-display {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 20px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    margin-bottom: 32px;
+}
+
+.username-label {
+    color: var(--muted);
+    font-size: 14px;
+    min-width: 80px;
+}
+
+.username-value {
+    flex: 1;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--accent);
+    font-family: monospace;
+    background: rgba(255, 255, 255, 0.05);
+    padding: 8px 12px;
+    border-radius: 6px;
+}
+
+.receive-instructions {
+    margin-bottom: 32px;
+}
+
+.receive-instructions h4 {
+    color: white;
+    margin-bottom: 16px;
+    font-size: 16px;
+}
+
+.receive-instructions ol {
+    color: var(--muted);
+    line-height: 1.8;
+    padding-left: 20px;
+}
+
+.receive-instructions li {
+    margin-bottom: 8px;
+}
+
+.receive-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+}
+
+.receive-actions .btn {
+    flex: 1;
+    max-width: 200px;
+    justify-content: center;
+}
+</style>
+
+<script>
+function copyUsername() {
+    const username = '{{ session.username }}';
+    navigator.clipboard.writeText(username).then(function() {
+        // Show success message
+        const button = event.target;
+        const originalText = button.textContent;
+        button.textContent = 'Copied!';
+        button.style.background = 'var(--success)';
+        
+        setTimeout(() => {
+            button.textContent = originalText;
+            button.style.background = '';
+        }, 2000);
+    }).catch(function(err) {
+        console.error('Could not copy text: ', err);
+        alert('Could not copy username. Please copy manually: ' + username);
+    });
+}
+</script>
+{% endblock %}

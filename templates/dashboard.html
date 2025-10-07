@@ -1,0 +1,301 @@
+{% extends 'dashboard_layout.html' %}
+
+{% block content %}
+<!-- Welcome and Balance Card -->
+<div class="card welcome-card">
+    <div class="welcome-header">
+        <div class="welcome-text">
+            <h1>Welcome back, {{ session.username }}!</h1>
+            <p>Here's your portfolio overview</p>
+        </div>
+        <div class="user-profile">
+            <div class="user-avatar">{{ session.username[0].upper() if session.username else 'U' }}</div>
+            <span>{{ session.username if session.username else 'User' }}</span>
+            <div class="nav-icon">▼</div>
+        </div>
+    </div>
+    
+    <div class="balance-section">
+        <div class="crypto-icon">₿</div>
+        <div class="balance-info">
+            <h2>{{ balance }} {{ COIN_NAME }}</h2>
+            <p>≈ ${{ "%.2f"|format(balance * 50000) }} USD</p>
+        </div>
+    </div>
+    
+    <div class="other-balances">
+        <div class="balance-item">
+            <div class="balance-item-icon" style="background: linear-gradient(135deg, #627eea, #4f46e5);">Ξ</div>
+            <span>2.5034 ETH</span>
+        </div>
+        <div class="balance-item">
+            <div class="balance-item-icon" style="background: linear-gradient(135deg, #f59e0b, #f97316);">₿</div>
+            <span>0.012 BTC</span>
+        </div>
+    </div>
+</div>
+
+<!-- Dashboard Grid -->
+<div class="dashboard-grid">
+    <!-- Quick Actions Card -->
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">Quick Actions</h3>
+        </div>
+        <div class="quick-actions">
+            <a href="{{ url_for('wallet_transfer') }}" class="action-btn primary">
+                <span>→</span>
+                <span>Transfer</span>
+            </a>
+            <a href="{{ url_for('wallet_receive') }}" class="action-btn secondary">
+                <span>↓</span>
+                <span>Deposit</span>
+            </a>
+            <a href="#" class="action-btn secondary" onclick="showWithdrawModal()">
+                <span>↑</span>
+                <span>Withdraw</span>
+            </a>
+            <a href="#" class="action-btn secondary" onclick="showTradeModal()">
+                <span>🔄</span>
+                <span>Trade</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Portfolio Overview Card -->
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">Portfolio Overview</h3>
+            <a href="{{ url_for('wallet') }}" class="btn secondary">View All</a>
+        </div>
+        
+        <div class="portfolio-chart">
+            <div class="portfolio-circle"></div>
+            <div class="portfolio-text">
+                <h4 class="portfolio-value">${{ "%.2f"|format(balance * 50000) }} USD</h4>
+                <p class="portfolio-label">Total Portfolio Value</p>
+            </div>
+        </div>
+        
+        <ul class="asset-list">
+            <li class="asset-item">
+                <div class="asset-info">
+                    <div class="asset-icon" style="background: linear-gradient(135deg, #f59e0b, #f97316);">₿</div>
+                    <div class="asset-details">
+                        <h4>{{ COIN_NAME }}</h4>
+                        <p>{{ balance }} coins</p>
+                    </div>
+                </div>
+                <div class="asset-value">
+                    <p class="asset-amount">${{ "%.2f"|format(balance * 50000) }}</p>
+                    <p class="asset-change positive">+2.1%</p>
+                </div>
+            </li>
+            <li class="asset-item">
+                <div class="asset-info">
+                    <div class="asset-icon" style="background: linear-gradient(135deg, #627eea, #4f46e5);">Ξ</div>
+                    <div class="asset-details">
+                        <h4>Ethereum</h4>
+                        <p>2.5034 ETH</p>
+                    </div>
+                </div>
+                <div class="asset-value">
+                    <p class="asset-amount">$4,200</p>
+                    <p class="asset-change positive">+2.1%</p>
+                </div>
+            </li>
+            <li class="asset-item">
+                <div class="asset-info">
+                    <div class="asset-icon" style="background: linear-gradient(135deg, #fbbf24, #f59e0b);">Ð</div>
+                    <div class="asset-details">
+                        <h4>Dogecoin</h4>
+                        <p>1000 DOGE</p>
+                    </div>
+                </div>
+                <div class="asset-value">
+                    <p class="asset-amount">$0.15</p>
+                    <p class="asset-change negative">-0.8%</p>
+                </div>
+            </li>
+        </ul>
+    </div>
+</div>
+
+<!-- Bottom Grid -->
+<div class="dashboard-grid-3">
+    <!-- Price Chart Card -->
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">{{ COIN_NAME }} ({{ COIN_NAME[:3] }})</h3>
+            <div class="chart-controls">
+                <button class="btn secondary" onclick="updateChartPeriod('1h')">1h</button>
+                <button class="btn secondary" onclick="updateChartPeriod('7d')">7d</button>
+                <button class="btn secondary" onclick="updateChartPeriod('1m')">1m</button>
+                <button class="btn secondary" onclick="updateChartPeriod('1y')">1y</button>
+            </div>
+        </div>
+        
+        <div class="chart-container">
+            <canvas id="priceChart"></canvas>
+        </div>
+        
+        <div class="quick-actions" style="margin-top: 16px;">
+            <a href="{{ url_for('wallet_transfer') }}" class="action-btn primary">
+                <span>→</span>
+                <span>Send {{ COIN_NAME[:3] }}</span>
+            </a>
+            <a href="{{ url_for('wallet_receive') }}" class="action-btn secondary">
+                <span>←</span>
+                <span>Receive {{ COIN_NAME[:3] }}</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Recent Transactions Card -->
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">Recent Transactions</h3>
+            <a href="{{ url_for('transactions') }}" class="btn secondary">View All</a>
+        </div>
+        
+        <div class="transaction-list">
+            {% if transactions %}
+                {% for t in transactions[:5] %}
+                <div class="transaction-item">
+                    <div class="transaction-info">
+                        <div class="transaction-icon {% if t[1] == session.username %}send{% else %}receive{% endif %}">
+                            {% if t[1] == session.username %}→{% else %}←{% endif %}
+                        </div>
+                        <div class="transaction-details">
+                            <h4>
+                                {% if t[1] == session.username %}
+                                    Sent to {{ t[2] }}
+                                {% else %}
+                                    Received from {{ t[1] or 'Unknown' }}
+                                {% endif %}
+                            </h4>
+                            <p>{{ t[5].strftime('%b %d, %Y at %I:%M %p') if t[5] else 'Unknown time' }}</p>
+                        </div>
+                    </div>
+                    <div class="transaction-amount {% if t[1] == session.username %}negative{% else %}positive{% endif %}">
+                        {% if t[1] == session.username %}-{% else %}+{% endif %}{{ t[4] }} {{ t[3] }}
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="transaction-item">
+                    <div class="transaction-info">
+                        <div class="transaction-details">
+                            <h4>No transactions yet</h4>
+                            <p>Start by sending or receiving {{ COIN_NAME }}</p>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+    // Initialize Price Chart
+    const ctx = document.getElementById('priceChart').getContext('2d');
+    
+    // Generate sample price data
+    const generatePriceData = () => {
+        const data = [];
+        const labels = [];
+        let price = 50000;
+        const now = new Date();
+        
+        for (let i = 23; i >= 0; i--) {
+            const date = new Date(now.getTime() - i * 60 * 60 * 1000);
+            labels.push(date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }));
+            
+            // Simulate price movement
+            price += (Math.random() - 0.5) * 2000;
+            price = Math.max(40000, Math.min(60000, price));
+            data.push(price);
+        }
+        
+        return { labels, data };
+    };
+
+    const priceData = generatePriceData();
+    
+    window.priceChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: priceData.labels,
+            datasets: [{
+                label: '{{ COIN_NAME }} Price',
+                data: priceData.data,
+                borderColor: '#0ea5ff',
+                backgroundColor: 'rgba(14, 165, 255, 0.1)',
+                borderWidth: 2,
+                fill: true,
+                tension: 0.4,
+                pointBackgroundColor: '#0ea5ff',
+                pointBorderColor: '#ffffff',
+                pointBorderWidth: 2,
+                pointRadius: 4,
+                pointHoverRadius: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                x: {
+                    display: false
+                },
+                y: {
+                    display: false
+                }
+            },
+            interaction: {
+                intersect: false,
+                mode: 'index'
+            },
+            elements: {
+                point: {
+                    hoverBackgroundColor: '#0ea5ff'
+                }
+            }
+        }
+    });
+
+    // Chart period update function
+    function updateChartPeriod(period) {
+        console.log('Updating chart period to:', period);
+        // Implement period update logic
+        // This would typically fetch new data from the server
+    }
+
+    // Modal functions
+    function showWithdrawModal() {
+        alert('Withdraw functionality coming soon!');
+    }
+
+    function showTradeModal() {
+        alert('Trading functionality coming soon!');
+    }
+
+    // Real-time price updates
+    function updatePriceChart() {
+        if (window.priceChart) {
+            const newPrice = window.priceChart.data.datasets[0].data[window.priceChart.data.datasets[0].data.length - 1] + (Math.random() - 0.5) * 1000;
+            window.priceChart.data.datasets[0].data.shift();
+            window.priceChart.data.datasets[0].data.push(newPrice);
+            window.priceChart.update('none');
+        }
+    }
+
+    // Update price every 5 seconds
+    setInterval(updatePriceChart, 5000);
+</script>
+{% endblock %}

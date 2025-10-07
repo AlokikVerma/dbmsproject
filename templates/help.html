@@ -1,0 +1,182 @@
+{% extends 'dashboard_layout.html' %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Help & Support</h2>
+    </div>
+    
+    <div class="help-sections">
+        <div class="help-section">
+            <h3>Getting Started</h3>
+            <div class="help-item">
+                <h4>How to send {{ COIN_NAME }}?</h4>
+                <p>Go to the Transfer page, enter the recipient's username and amount, then confirm the transaction.</p>
+            </div>
+            <div class="help-item">
+                <h4>How to receive {{ COIN_NAME }}?</h4>
+                <p>Share your username with the sender. They can send {{ COIN_NAME }} directly to your username.</p>
+            </div>
+            <div class="help-item">
+                <h4>How to check my balance?</h4>
+                <p>Your balance is displayed on the Dashboard and Wallet pages. It updates in real-time.</p>
+            </div>
+        </div>
+        
+        <div class="help-section">
+            <h3>Security</h3>
+            <div class="help-item">
+                <h4>Is my wallet secure?</h4>
+                <p>Yes, your wallet is secured with industry-standard encryption and your password is hashed.</p>
+            </div>
+            <div class="help-item">
+                <h4>What if I forget my password?</h4>
+                <p>Password recovery is not yet implemented. Please keep your password safe.</p>
+            </div>
+        </div>
+        
+        <div class="help-section">
+            <h3>Transactions</h3>
+            <div class="help-item">
+                <h4>How long do transactions take?</h4>
+                <p>Transactions are processed instantly on our platform.</p>
+            </div>
+            <div class="help-item">
+                <h4>Can I cancel a transaction?</h4>
+                <p>No, once a transaction is confirmed, it cannot be cancelled.</p>
+            </div>
+            <div class="help-item">
+                <h4>Are there transaction fees?</h4>
+                <p>Currently, there are no transaction fees on our platform.</p>
+            </div>
+        </div>
+        
+        <div class="help-section">
+            <h3>Technical Support</h3>
+            <div class="help-item">
+                <h4>Contact Support</h4>
+                <p>For technical issues, please contact our support team at support@cryptoflow.com</p>
+            </div>
+            <div class="help-item">
+                <h4>Bug Reports</h4>
+                <p>Found a bug? Please report it through our feedback system.</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="help-footer">
+        <div class="help-contact">
+            <h4>Still need help?</h4>
+            <p>Contact our support team for personalized assistance.</p>
+            <div class="contact-methods">
+                <div class="contact-method">
+                    <div class="contact-icon">📧</div>
+                    <div class="contact-info">
+                        <h5>Email Support</h5>
+                        <p>support@cryptoflow.com</p>
+                    </div>
+                </div>
+                <div class="contact-method">
+                    <div class="contact-icon">💬</div>
+                    <div class="contact-info">
+                        <h5>Live Chat</h5>
+                        <p>Available 24/7</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.help-sections {
+    display: grid;
+    gap: 32px;
+    margin-bottom: 32px;
+}
+
+.help-section {
+    padding: 24px;
+    background: rgba(255, 255, 255, 0.02);
+    border-radius: 12px;
+    border: 1px solid var(--border);
+}
+
+.help-section h3 {
+    color: white;
+    margin-bottom: 20px;
+    font-size: 18px;
+}
+
+.help-item {
+    margin-bottom: 20px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.help-item:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+    padding-bottom: 0;
+}
+
+.help-item h4 {
+    color: var(--accent);
+    margin-bottom: 8px;
+    font-size: 16px;
+}
+
+.help-item p {
+    color: var(--muted);
+    line-height: 1.6;
+}
+
+.help-footer {
+    padding: 24px;
+    background: linear-gradient(135deg, rgba(14, 165, 255, 0.1), rgba(6, 182, 212, 0.1));
+    border-radius: 12px;
+    border: 1px solid rgba(14, 165, 255, 0.2);
+}
+
+.help-contact h4 {
+    color: white;
+    margin-bottom: 8px;
+}
+
+.help-contact p {
+    color: var(--muted);
+    margin-bottom: 24px;
+}
+
+.contact-methods {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.contact-method {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 8px;
+}
+
+.contact-icon {
+    font-size: 24px;
+}
+
+.contact-info h5 {
+    color: white;
+    margin: 0 0 4px 0;
+    font-size: 14px;
+}
+
+.contact-info p {
+    color: var(--muted);
+    margin: 0;
+    font-size: 12px;
+}
+</style>
+{% endblock %}

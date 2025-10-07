@@ -1,0 +1,70 @@
+{% extends 'dashboard_layout.html' %}
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Wallet Overview</h2>
+        <div class="wallet-actions">
+            <a href="{{ url_for('wallet_transfer') }}" class="btn primary">Transfer</a>
+            <a href="{{ url_for('wallet_receive') }}" class="btn secondary">Receive</a>
+        </div>
+    </div>
+    
+    <div class="balance-section">
+        <div class="crypto-icon">₿</div>
+        <div class="balance-info">
+            <h2>{{ balance }} {{ COIN_NAME }}</h2>
+            <p>≈ ${{ "%.2f"|format(balance * 50000) }} USD</p>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">Recent Transactions</h3>
+        <a href="{{ url_for('transactions') }}" class="btn secondary">View All</a>
+    </div>
+    
+    <div class="transaction-list">
+        {% if transactions %}
+            {% for t in transactions %}
+            <div class="transaction-item">
+                <div class="transaction-info">
+                    <div class="transaction-icon {% if t[1] == session.username %}send{% else %}receive{% endif %}">
+                        {% if t[1] == session.username %}→{% else %}←{% endif %}
+                    </div>
+                    <div class="transaction-details">
+                        <h4>
+                            {% if t[1] == session.username %}
+                                Sent to {{ t[2] }}
+                            {% else %}
+                                Received from {{ t[1] or 'Unknown' }}
+                            {% endif %}
+                        </h4>
+                        <p>{{ t[5].strftime('%b %d, %Y at %I:%M %p') if t[5] else 'Unknown time' }}</p>
+                    </div>
+                </div>
+                <div class="transaction-amount {% if t[1] == session.username %}negative{% else %}positive{% endif %}">
+                    {% if t[1] == session.username %}-{% else %}+{% endif %}{{ t[4] }} {{ t[3] }}
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="transaction-item">
+                <div class="transaction-info">
+                    <div class="transaction-details">
+                        <h4>No transactions yet</h4>
+                        <p>Start by sending or receiving {{ COIN_NAME }}</p>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+.wallet-actions {
+    display: flex;
+    gap: 8px;
+}
+</style>
+{% endblock %}

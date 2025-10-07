@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ COIN_NAME }} Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/date-fns@2.29.3/index.min.js"></script>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <a href="{{ url_for('dashboard') }}" class="logo">
+                    <div class="logo-icon">CF</div>
+                    <span>CryptoFlow</span>
+                </a>
+            </div>
+            
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a href="{{ url_for('dashboard') }}" class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}">
+                        <div class="nav-icon">🏠</div>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{{ url_for('wallet') }}" class="nav-link {% if request.endpoint == 'wallet' %}active{% endif %}">
+                        <div class="nav-icon">💼</div>
+                        <span>My Wallet</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{{ url_for('transactions') }}" class="nav-link {% if request.endpoint == 'transactions' %}active{% endif %}">
+                        <div class="nav-icon">📊</div>
+                        <span>Transactions</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{{ url_for('wallet_transfer') }}" class="nav-link {% if request.endpoint == 'wallet_transfer' %}active{% endif %}">
+                        <div class="nav-icon">↗️</div>
+                        <span>Transfer</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{{ url_for('wallet_receive') }}" class="nav-link {% if request.endpoint == 'wallet_receive' %}active{% endif %}">
+                        <div class="nav-icon">↙️</div>
+                        <span>Receive</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{{ url_for('settings') }}" class="nav-link {% if request.endpoint == 'settings' %}active{% endif %}">
+                        <div class="nav-icon">⚙️</div>
+                        <span>Settings</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{{ url_for('help') }}" class="nav-link {% if request.endpoint == 'help' %}active{% endif %}">
+                        <div class="nav-icon">❓</div>
+                        <span>Help</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Bar -->
+            <div class="topbar">
+                <div class="search-bar">
+                    <div class="search-icon">🔍</div>
+                    <input type="text" placeholder="Search transactions, addresses..." id="searchInput">
+                </div>
+                
+                <div class="user-profile" onclick="toggleUserMenu()">
+                    <div class="user-avatar">{{ session.username[0].upper() if session.username else 'U' }}</div>
+                    <span>{{ session.username if session.username else 'User' }}</span>
+                    <div class="nav-icon">▼</div>
+                </div>
+                
+                <!-- User Dropdown Menu -->
+                <div class="user-dropdown" id="userDropdown">
+                    <div class="dropdown-item">
+                        <div class="dropdown-icon">👤</div>
+                        <span>Profile</span>
+                    </div>
+                    <div class="dropdown-item">
+                        <div class="dropdown-icon">⚙️</div>
+                        <a href="{{ url_for('settings') }}">Settings</a>
+                    </div>
+                    <div class="dropdown-divider"></div>
+                    <div class="dropdown-item">
+                        <div class="dropdown-icon">🚪</div>
+                        <a href="{{ url_for('logout') }}" onclick="return confirm('Are you sure you want to logout?')">Logout</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="messages">
+                        {% for category, msg in messages %}
+                            <div class="message {{ category }}">{{ msg }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            <!-- Page Content -->
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <script>
+        // Search functionality
+        document.getElementById('searchInput').addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            // Implement search logic here
+            console.log('Searching for:', searchTerm);
+        });
+
+        // User menu toggle
+        function toggleUserMenu() {
+            const dropdown = document.getElementById('userDropdown');
+            dropdown.classList.toggle('show');
+        }
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', function(event) {
+            const userProfile = document.querySelector('.user-profile');
+            const dropdown = document.getElementById('userDropdown');
+            
+            if (!userProfile.contains(event.target)) {
+                dropdown.classList.remove('show');
+            }
+        });
+
+        // Real-time updates
+        function updateDashboard() {
+            // Fetch latest data and update charts
+            fetch('/api/dashboard-data')
+                .then(response => response.json())
+                .then(data => {
+                    updateCharts(data);
+                })
+                .catch(error => console.error('Error updating dashboard:', error));
+        }
+
+        // Update charts with new data
+        function updateCharts(data) {
+            // Update transaction chart
+            if (window.transactionChart && data.transactions) {
+                window.transactionChart.data.datasets[0].data = data.transactions;
+                window.transactionChart.update();
+            }
+            
+            // Update portfolio chart
+            if (window.portfolioChart && data.portfolio) {
+                window.portfolioChart.data.datasets[0].data = data.portfolio;
+                window.portfolioChart.update();
+            }
+        }
+
+        // Auto-refresh every 30 seconds
+        setInterval(updateDashboard, 30000);
+
+        // Initialize dashboard on load
+        document.addEventListener('DOMContentLoaded', function() {
+            updateDashboard();
+        });
+    </script>
+</body>
+</html>

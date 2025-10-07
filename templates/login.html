@@ -1,0 +1,137 @@
+{% extends 'layout.html' %}
+{% block content %}
+<div class="login-container">
+  <div class="login-card">
+    <div class="login-header">
+      <div class="logo">
+        <div class="logo-icon">CF</div>
+        <span>CryptoFlow</span>
+      </div>
+      <h2>Welcome Back</h2>
+      <p>Sign in to your account to continue</p>
+    </div>
+    
+    <form method="post" class="login-form">
+      <div class="form-group">
+        <label>Username</label>
+        <input name="username" type="text" placeholder="Enter your username" required />
+      </div>
+      
+      <div class="form-group">
+        <label>Password</label>
+        <input name="password" type="password" placeholder="Enter your password" required />
+      </div>
+      
+      <div class="form-actions">
+        <button class="btn primary" type="submit">
+          <span>🔑</span>
+          <span>Sign In</span>
+        </button>
+      </div>
+      
+      <div class="login-footer">
+        <p>Don't have an account? <a href="{{ url_for('register') }}">Create one here</a></p>
+      </div>
+    </form>
+  </div>
+</div>
+
+<style>
+.login-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 20px;
+}
+
+.login-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 40px;
+  width: 100%;
+  max-width: 400px;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+}
+
+.login-header {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.login-header .logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 24px;
+}
+
+.login-header .logo-icon {
+  width: 40px;
+  height: 40px;
+  background: linear-gradient(135deg, var(--accent), #06b6d4);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: bold;
+}
+
+.login-header h2 {
+  color: white;
+  margin: 0 0 8px 0;
+  font-size: 28px;
+}
+
+.login-header p {
+  color: var(--muted);
+  margin: 0;
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.form-actions {
+  margin-top: 8px;
+}
+
+.form-actions .btn {
+  width: 100%;
+  justify-content: center;
+  padding: 16px;
+  font-size: 16px;
+}
+
+.login-footer {
+  text-align: center;
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+}
+
+.login-footer p {
+  color: var(--muted);
+  margin: 0;
+}
+
+.login-footer a {
+  color: var(--accent);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.login-footer a:hover {
+  text-decoration: underline;
+}
+</style>
+{% endblock %}

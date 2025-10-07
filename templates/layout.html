@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ COIN_NAME }} Wallet</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  </head>
+  <body>
+    <nav class="topbar">
+  <div class="brand">{{ COIN_NAME }} Wallet</div>
+      <div class="navlinks">
+        {% if session.username %}
+          <span class="user">{{ session.username }}</span>
+          <a class="btn" href="{{ url_for('wallet') }}">Overview</a>
+          <a class="btn" href="{{ url_for('wallet_transfer') }}">Transfer</a>
+          <a class="btn" href="{{ url_for('wallet_receive') }}">Receive</a>
+          <a class="btn" href="{{ url_for('logout') }}">Logout</a>
+        {% else %}
+          <a class="btn" href="{{ url_for('login') }}">Login</a>
+          <a class="btn" href="{{ url_for('register') }}">Register</a>
+        {% endif %}
+      </div>
+    </nav>
+    <main class="container">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="messages">
+            {% for category, msg in messages %}
+              <div class="message {{ category }}">{{ msg }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      {% block content %}{% endblock %}
+    </main>
+  <footer class="footer">&copy; 2025 {{ COIN_NAME }} Wallet</footer>
+  </body>
+</html>

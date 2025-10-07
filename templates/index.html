@@ -1,0 +1,210 @@
+{% extends 'layout.html' %}
+{% block content %}
+<div class="hero-container">
+  <div class="hero-content">
+    <div class="hero-header">
+      <div class="logo">
+        <div class="logo-icon">CF</div>
+        <span>CryptoFlow</span>
+      </div>
+      <h1>Welcome to the Future of Crypto</h1>
+      <p>Experience the most advanced cryptocurrency dashboard with real-time charts, portfolio tracking, and seamless transactions.</p>
+    </div>
+    
+    <div class="hero-features">
+      <div class="feature-item">
+        <div class="feature-icon">📊</div>
+        <h3>Real-time Charts</h3>
+        <p>Track cryptocurrency prices with interactive charts and analytics</p>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon">💼</div>
+        <h3>Portfolio Management</h3>
+        <p>Manage your crypto portfolio with advanced tracking tools</p>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon">⚡</div>
+        <h3>Instant Transactions</h3>
+        <p>Send and receive {{ COIN_NAME }} instantly with zero fees</p>
+      </div>
+    </div>
+    
+    <div class="hero-actions">
+      <a class="btn primary large" href="{{ url_for('login') }}">
+        <span>🔑</span>
+        <span>Sign In</span>
+      </a>
+      <a class="btn secondary large" href="{{ url_for('register') }}">
+        <span>✨</span>
+        <span>Get Started</span>
+      </a>
+    </div>
+    
+    <div class="hero-stats">
+      <div class="stat-item">
+        <div class="stat-number">100+</div>
+        <div class="stat-label">Active Users</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number">$0</div>
+        <div class="stat-label">Transaction Fees</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number">24/7</div>
+        <div class="stat-label">Support</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+.hero-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 40px 20px;
+}
+
+.hero-content {
+  text-align: center;
+  max-width: 800px;
+  width: 100%;
+}
+
+.hero-header {
+  margin-bottom: 48px;
+}
+
+.hero-header .logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 32px;
+}
+
+.hero-header .logo-icon {
+  width: 48px;
+  height: 48px;
+  background: linear-gradient(135deg, var(--accent), #06b6d4);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: bold;
+}
+
+.hero-header h1 {
+  color: white;
+  font-size: 48px;
+  font-weight: 700;
+  margin: 0 0 16px 0;
+  line-height: 1.2;
+}
+
+.hero-header p {
+  color: var(--muted);
+  font-size: 20px;
+  margin: 0;
+  line-height: 1.6;
+}
+
+.hero-features {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 32px;
+  margin-bottom: 48px;
+}
+
+.feature-item {
+  padding: 32px 24px;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  backdrop-filter: blur(10px);
+  transition: all 0.3s ease;
+}
+
+.feature-item:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+}
+
+.feature-icon {
+  font-size: 48px;
+  margin-bottom: 16px;
+}
+
+.feature-item h3 {
+  color: white;
+  font-size: 20px;
+  margin: 0 0 12px 0;
+}
+
+.feature-item p {
+  color: var(--muted);
+  margin: 0;
+  line-height: 1.6;
+}
+
+.hero-actions {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  margin-bottom: 48px;
+}
+
+.btn.large {
+  padding: 16px 32px;
+  font-size: 18px;
+  min-width: 180px;
+}
+
+.hero-stats {
+  display: flex;
+  justify-content: center;
+  gap: 48px;
+  flex-wrap: wrap;
+}
+
+.stat-item {
+  text-align: center;
+}
+
+.stat-number {
+  color: var(--accent);
+  font-size: 32px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.stat-label {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+@media (max-width: 768px) {
+  .hero-header h1 {
+    font-size: 36px;
+  }
+  
+  .hero-header p {
+    font-size: 18px;
+  }
+  
+  .hero-actions {
+    flex-direction: column;
+    align-items: center;
+  }
+  
+  .hero-stats {
+    gap: 24px;
+  }
+}
+</style>
+{% endblock %}

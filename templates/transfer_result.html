@@ -1,0 +1,11 @@
+{% extends 'layout.html' %}
+{% block content %}
+  <div class="card center">
+    <h2>Transfer Successful</h2>
+  <p class="big">Sent: <strong>{{ amount }} {{ COIN_NAME }}</strong> to <strong>{{ recipient }}</strong></p>
+  <p class="big">Remaining balance: <strong>{{ balance }} {{ COIN_NAME }}</strong></p>
+    <div class="actions">
+      <a class="btn primary" href="{{ url_for('wallet') }}">Back to Wallet</a>
+    </div>
+  </div>
+{% endblock %}
